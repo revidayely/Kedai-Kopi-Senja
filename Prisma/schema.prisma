@@ -1,0 +1,183 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ENUM
+
+enum UserRole {
+  manager
+  cashier
+}
+
+enum OrderStatus {
+  baru
+  diproses
+  selesai
+  dibatalkan
+}
+
+enum PaymentMethod {
+  cash
+  qris
+  card
+}
+
+enum StockMovementType {
+  in
+  out
+  adjust
+  return
+}
+
+
+model User {
+  id           BigInt   @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  phone        String   @db.VarChar(20)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         UserRole
+
+  orders         Order[]
+  stockMovements StockMovement[]
+
+  @@map("users")
+}
+
+
+model Category {
+  id   BigInt @id @default(autoincrement())
+  name String @db.VarChar(100)
+
+  menus Menu[]
+
+  @@map("categories")
+}
+
+
+
+model Menu {
+  id         BigInt  @id @default(autoincrement())
+  categoryId BigInt  @map("category_id")
+  name       String  @db.VarChar(150)
+  price      Decimal @db.Decimal(12, 2)
+  isActive   Boolean @map("is_active")
+
+  category   Category    @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+  recipes    Recipe[]
+
+  @@index([categoryId])
+  @@map("menus")
+}
+
+
+
+model Order {
+  id            BigInt        @id @default(autoincrement())
+  userId        BigInt        @map("user_id")
+  tableNumber   String        @map("table_number") @db.VarChar(10)
+  status        OrderStatus
+  paymentMethod PaymentMethod @map("payment_method")
+  total         Decimal       @db.Decimal(14, 2)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.DateTime(0)
+
+  user           User            @relation(fields: [userId], references: [id])
+  orderItems     OrderItem[]
+  stockMovements StockMovement[]
+
+  @@index([userId])
+  @@map("orders")
+}
+
+
+
+model Ingredient {
+  id           BigInt  @id @default(autoincrement())
+  name         String  @db.VarChar(150)
+  unit         String  @db.VarChar(20)
+  stock        Decimal @db.Decimal(12, 3)
+  minimumStock Decimal @map("minimum_stock") @db.Decimal(12, 3)
+  costPerUnit  Decimal @map("cost_per_unit") @db.Decimal(12, 2)
+
+  recipes        Recipe[]
+  stockMovements StockMovement[]
+  supplierPrices SupplierPrice[]
+
+  @@map("ingredients")
+}
+
+
+model OrderItem {
+  id               BigInt  @id @default(autoincrement())
+  orderId          BigInt  @map("order_id")
+  menuId           BigInt  @map("menu_id")
+  menuNameSnapshot String  @map("menu_name_snapshot") @db.VarChar(150)
+  quantity         Int
+  unitPriceSnapshot Decimal @map("unit_price_snapshot") @db.Decimal(12, 2)
+  unitHppSnapshot   Decimal @map("unit_hpp_snapshot") @db.Decimal(12, 2)
+  subtotal         Decimal @db.Decimal(14, 2)
+
+  order Order @relation(fields: [orderId], references: [id])
+  menu  Menu  @relation(fields: [menuId], references: [id])
+
+  @@index([orderId])
+  @@index([menuId])
+  @@map("order_items")
+}
+
+
+model Recipe {
+  id           BigInt  @id @default(autoincrement())
+  menuId       BigInt  @map("menu_id")
+  ingredientId BigInt  @map("ingredient_id")
+  quantity     Decimal @db.Decimal(12, 3)
+
+  menu       Menu       @relation(fields: [menuId], references: [id])
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@unique([menuId, ingredientId])
+  @@index([ingredientId])
+  @@map("recipes")
+}
+
+
+
+model StockMovement {
+  id           BigInt            @id @default(autoincrement())
+  ingredientId BigInt            @map("ingredient_id")
+  userId       BigInt            @map("user_id")
+  orderId      BigInt?           @map("order_id")
+  type         StockMovementType
+  quantity     Decimal           @db.Decimal(12, 3)
+  note         String            @db.VarChar(255)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.DateTime(0)
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+  order      Order?     @relation(fields: [orderId], references: [id])
+
+  @@index([ingredientId])
+  @@index([userId])
+  @@index([orderId])
+  @@map("stock_movements")
+}
+
+
+model SupplierPrice {
+  id           BigInt   @id @default(autoincrement())
+  ingredientId BigInt   @map("ingredient_id")
+  pricePerUnit Decimal  @map("price_per_unit") @db.Decimal(12, 2)
+  fetchedAt    DateTime @default(now()) @map("fetched_at") @db.DateTime(0)
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@index([ingredientId])
+  @@map("supplier_prices")
+}
