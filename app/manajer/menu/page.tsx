@@ -1,19 +1,23 @@
 "use client";
 
-import { use, useEffect, useState, useTransition} from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "@/app/components/Sidebar";
+import { getMenuAvailabilityStatus } from "@/app/lib/menu-availability";
 
 type category = {
     id:string;
     name: string;
 };
 
-type Menu= {
+type Menu = {
     id: string;
     name: string;
     categoryId: string;
-    price: number | string
+    price: number | string;
     isActive: boolean;
+    availableQuantity: number;
+    hpp: number;
+    grossProfit: number;
 };
 
 export default function MenuPage() {
@@ -30,37 +34,60 @@ export default function MenuPage() {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
 
+    async function fetchData() {
+        const [menuResponse, categoryResponse] = await Promise.all([
+            fetch("/api/menus"),
+            fetch("/api/categories"),
+        ]);
+        const menuData: Menu[] = await menuResponse.json();
+        const categoryData: category[] = await categoryResponse.json();
+
+        if (!menuResponse.ok) {
+            throw new Error("Gagal mengambil menu");
+        }
+        if (!categoryResponse.ok) {
+            throw new Error("Gagal mengambil kategori");
+        }
+
+        return { menus: menuData, categories: categoryData };
+    }
+
     async function loadData() {
         try {
             setLoading(true);
-
-  const [menuResponse, categoryResponse] = await Promise.all([
-        fetch("/api/menus"),
-        fetch("/api/categories"),
-      ]);
-      const MenuData = await menuResponse.json();
-      const categoryData = await categoryResponse.json();
-
-      if (!menuResponse.ok) {
-        throw new Error (MenuData.message || "Gagal mengambil menu")
-      }
-      if (!categoryResponse.ok) {
-        throw new Error(categoryData.message || "gagal mengambil kategori");
-      }
-
-      setMenus(MenuData);
-      setCategories(categoryData);
-     } catch (error) {
-        setMessage(
-            error instanceof Error ? error.message :"Terja Kesalahan"
-        );
-     } finally {
-        setLoading(false)
-     }
+            const data = await fetchData();
+            setMenus(data.menus);
+            setCategories(data.categories);
+        } catch (error) {
+            setMessage(error instanceof Error ? error.message : "Terjadi kesalahan");
+        } finally {
+            setLoading(false);
+        }
     }
 
     useEffect(() => {
-        void loadData();
+        let active = true;
+
+        async function loadInitialData() {
+            try {
+                const data = await fetchData();
+                if (active) {
+                    setMenus(data.menus);
+                    setCategories(data.categories);
+                }
+            } catch (error) {
+                if (active) {
+                    setMessage(error instanceof Error ? error.message : "Terjadi kesalahan");
+                }
+            } finally {
+                if (active) setLoading(false);
+            }
+        }
+
+        void loadInitialData();
+        return () => {
+            active = false;
+        };
     }, []);
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -129,9 +156,9 @@ export default function MenuPage() {
         if(!yakin) return;
 
         try {
-            const response = await fetch(`app/api/menus/${id}`, {
-                method: "DELETE",
-            });
+           const response = await fetch(`/api/menus/${id}`, {
+           method: "DELETE",
+        });
 
             const data = await response.json();
 
@@ -151,11 +178,12 @@ export default function MenuPage() {
     }
 
     function resetForm() {
-        setEditingId(null);
-        setName("");
-        setCategoryId("");
-        setIsActive(true);
-    }
+    setEditingId(null);
+    setName("");
+    setCategoryId("");
+    setPrice("");
+    setIsActive(true);
+}
 
     function formatRupiah(value: number | string) {
         return new Intl.NumberFormat("id-ID", {
@@ -165,12 +193,14 @@ export default function MenuPage() {
         }).format(Number(value));
     }
     return(
-        <div className="min-h-screen md:flex bg-slate-50">
-      <Sidebar />
+        <div className="min-h-screen bg-[#f5f6fa] lg:flex">
+      <Sidebar role="manager" activePath="/manajer/menu" />
 
-      <main className="flex-1 p-6 md:p-8">
+      <main className="min-w-0 flex-1 p-5 sm:p-8">
+        <div className="mx-auto max-w-[1500px]">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-800">
+          <p className="text-sm font-medium text-amber-700">Manajemen / Menu</p>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">
             Manajemen Menu
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -179,7 +209,7 @@ export default function MenuPage() {
         </div>
 
         {/* FORM MENU */}
-        <section className="mb-6 rounded-xl border bg-white p-5">
+        <section className="mb-6 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-semibold text-slate-800">
             {editingId ? "Edit Menu" : "Tambah Menu"}
           </h2>
@@ -193,7 +223,7 @@ export default function MenuPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Contoh: Kopi Senja"
-                className="w-full rounded-lg border px-4 py-2"
+                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
               />
             </div>
 
@@ -204,7 +234,7 @@ export default function MenuPage() {
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-lg border px-4 py-2"
+                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
               >
                 <option value="">Pilih kategori</option>
                 {categories.map((category) => (
@@ -225,7 +255,7 @@ export default function MenuPage() {
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="Contoh: 18000"
-                className="w-full rounded-lg border px-4 py-2"
+                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
               />
             </div>
 
@@ -245,7 +275,7 @@ export default function MenuPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-amber-600 px-5 py-2 text-white hover:bg-amber-700 disabled:opacity-50"
+                className="rounded-xl bg-amber-500 px-5 py-2.5 text-white hover:bg-amber-600 disabled:opacity-50"
               >
                 {saving
                   ? "Menyimpan..."
@@ -258,7 +288,7 @@ export default function MenuPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-lg border px-5 py-2"
+                  className="rounded-xl border border-slate-200 px-5 py-2.5 text-slate-600 hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -272,77 +302,96 @@ export default function MenuPage() {
         </section>
 
         {/* TABEL MENU */}
-        <section className="overflow-x-auto rounded-xl border bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-100 text-slate-600">
-              <tr>
-                <th className="p-4">No.</th>
-                <th className="p-4">Nama Menu</th>
-                <th className="p-4">Kategori</th>
-                <th className="p-4">Harga</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Aksi</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {loading ? (
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
+            <h2 className="font-bold text-slate-900">Daftar Menu</h2>
+            <p className="mt-1 text-sm text-slate-500">{menus.length} menu terdaftar</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <td colSpan={6} className="p-6 text-center">
-                    Memuat menu...
-                  </td>
+                  <th className="whitespace-nowrap px-5 py-3">No.</th>
+                  <th className="px-5 py-3">Nama Menu</th>
+                  <th className="px-5 py-3">Kategori</th>
+                  <th className="whitespace-nowrap px-5 py-3 text-right">Harga Jual</th>
+                  <th className="whitespace-nowrap px-5 py-3 text-right">HPP</th>
+                  <th className="whitespace-nowrap px-5 py-3 text-right">Laba Kotor</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Aksi</th>
                 </tr>
-              ) : menus.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-6 text-center text-slate-500">
-                    Belum ada menu.
-                  </td>
-                </tr>
-              ) : (
-                menus.map((menu, index) => {
-                  const category = categories.find(
-                    (item) => item.id === menu.categoryId
-                  );
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
+                  <tr>
+                    <td colSpan={8} className="px-5 py-10 text-center text-slate-500">
+                      Memuat menu...
+                    </td>
+                  </tr>
+                ) : menus.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-5 py-10 text-center text-slate-500">
+                      Belum ada menu.
+                    </td>
+                  </tr>
+                ) : (
+                  menus.map((menu, index) => {
+                    const category = categories.find((item) => item.id === menu.categoryId);
+                    const status = getMenuAvailabilityStatus(
+                      menu.isActive,
+                      menu.availableQuantity
+                    );
+                    const statusStyle = status === "Habis"
+                      ? "bg-rose-50 text-rose-700"
+                      : status === "Aktif"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-600";
 
-                  return (
-                    <tr key={menu.id} className="border-t">
-                      <td className="p-4">{index + 1}</td>
-                      <td className="p-4 font-medium">{menu.name}</td>
-                      <td className="p-4">
-                        {category?.name || "-"}
-                      </td>
-                      <td className="p-4">
-                        {formatRupiah(menu.price)}
-                      </td>
-                      <td className="p-4">
-                        {menu.isActive ? "Aktif" : "Nonaktif"}
-                      </td>
-                      <td className="p-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleEdit(menu)}
-                            className="rounded-md bg-blue-100 px-3 py-1.5 text-blue-700"
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            onClick={() => handleDelete(menu.id)}
-                            className="rounded-md bg-red-100 px-3 py-1.5 text-red-700"
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                    return (
+                      <tr key={menu.id} className="transition-colors hover:bg-slate-50/80">
+                        <td className="px-5 py-4 text-slate-500">{index + 1}</td>
+                        <td className="px-5 py-4 font-semibold text-slate-800">{menu.name}</td>
+                        <td className="px-5 py-4 text-slate-600">{category?.name || "-"}</td>
+                        <td className="whitespace-nowrap px-5 py-4 text-right text-slate-700">
+                          {formatRupiah(menu.price)}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-4 text-right text-slate-700">
+                          {formatRupiah(menu.hpp)}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-emerald-700">
+                          {formatRupiah(menu.grossProfit)}
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle}`}>
+                            {status}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => handleEdit(menu)}
+                              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => handleDelete(menu.id)}
+                              className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
+        </div>
       </main>
     </div>
     );
 }
-

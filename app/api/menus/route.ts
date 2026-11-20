@@ -1,46 +1,121 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { authorizeApiRequest } from "@/app/lib/authorization";
+import { getAvailableMenuQuantity } from "@/app/lib/menu-availability";
+
 
 
 export async function GET() {
     try {
+        const authorization = await authorizeApiRequest(["manager", "cashier"]);
+        if ("response" in authorization) return authorization.response;
+
         const menus = await prisma.menu.findMany({
+            where: {
+                deletedAt: null,
+                ...(authorization.user.role === "cashier" ? { isActive: true } : {}),
+            },
             include: {
                 category: true,
+                recipes: {
+                    include: {
+                        ingredient: true,
+                    },
+                },
             },
-            orderBy:{
+            orderBy: {
                 id: "asc",
             },
         });
 
-        const result =menus.map((menu) => ({
-            id: menu.id.toString(),
-            name: menu.name,
-            price: Number(menu.price),
-            isActive: menu.isActive,
-            categoryId: menu.categoryId.toString(),
-            category: {
-                id:menu.category.id.toString,
-                name:menu.category.name,
-            },
-        }))
+        const result = menus.map((menu) => {
+            const availableQuantity = getAvailableMenuQuantity(
+                menu.recipes.map((recipe) => ({
+                    quantityPerPortion: Number(recipe.quantity),
+                    ingredientStock: Number(recipe.ingredient.stock),
+                }))
+            );
+
+            if (authorization.user.role === "cashier") {
+                return {
+                    id: menu.id.toString(),
+                    name: menu.name,
+                    price: Number(menu.price),
+                    isActive: menu.isActive,
+                    categoryId: menu.categoryId.toString(),
+                    category: {
+                        id: menu.category.id.toString(),
+                        name: menu.category.name,
+                    },
+                    availableQuantity,
+                };
+            }
+
+            // Manager needs ingredient cost data to review recipe cost and margin.
+            const hpp = menu.recipes.reduce(
+                (total, recipe) =>
+                    total + Number(recipe.quantity) * Number(recipe.ingredient.costPerUnit),
+                0
+            );
+
+            return {
+                id: menu.id.toString(),
+                name: menu.name,
+                price: Number(menu.price),
+                isActive: menu.isActive,
+
+                categoryId: menu.categoryId.toString(),
+
+                category: {
+                    id: menu.category.id.toString(),
+                    name: menu.category.name,
+                },
+
+                recipes: menu.recipes.map((recipe) => ({
+                    id: recipe.id.toString(),
+                    quantity: Number(recipe.quantity),
+
+                    ingredient: {
+                        id: recipe.ingredient.id.toString(),
+                        name: recipe.ingredient.name,
+                        unit: recipe.ingredient.unit,
+                        stock: Number(recipe.ingredient.stock),
+                        minimumStock: Number(
+                            recipe.ingredient.minimumStock
+                        ),
+                        costPerUnit: Number(
+                            recipe.ingredient.costPerUnit
+                        ),
+                    },
+                })),
+
+                hpp,
+                grossProfit: Number(menu.price) - hpp,
+                availableQuantity,
+            };
+        });
 
         return NextResponse.json(result);
-    } catch(error) {
-        console.error("GET MENUS ERROR: ", error);
 
-        return NextResponse.json (
-            {message: "Gagal Mengambil Data menu"},
-            {status: 500}
+    } catch (error) {
+        console.error("GET MENUS ERROR:", error);
+
+        return NextResponse.json(
+            { message: "Gagal mengambil data menu" },
+            { status: 500 }
         );
     }
 }
 
+
 export async function POST(request: Request) {
     try {
+        const authorization = await authorizeApiRequest(["manager"]);
+        if ("response" in authorization) return authorization.response;
+
         const body = await request.json();
 
-        const name= String(body.name ?? "").trim();
+        const name= typeof body.name === "string" ? body.name.trim() : "";
         const categoryId = String(body.categoryId ?? "")
         const price = Number(body.price);
         const isActive = 
@@ -60,7 +135,7 @@ export async function POST(request: Request) {
                 );
             }
 
-            if(!Number.isFinite(price) || price <= 0) {
+            if(!Number.isFinite(price) || price <= 0 || price > 9999999999.99) {
                 return NextResponse.json(
                     { message: "Harga menu harus lebih dari 0"},
                     { status: 400}
