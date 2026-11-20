@@ -1,10 +1,14 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { authorizeApiRequest } from "@/app/lib/authorization";
 
 // GET: Mengambil seluruh data resep
 export async function GET() {
     try {
+        const authorization = await authorizeApiRequest(["manager"]);
+        if ("response" in authorization) return authorization.response;
+
         const recipes = await prisma.recipe.findMany({
             include: {
                 menu: true,
@@ -49,6 +53,9 @@ export async function GET() {
 // POST: Menambahkan bahan ke dalam resep menu
 export async function POST(request: Request) {
     try {
+        const authorization = await authorizeApiRequest(["manager"]);
+        if ("response" in authorization) return authorization.response;
+
         const body = await request.json();
 
         const menuId = String(body.menuId ?? "");
@@ -71,7 +78,8 @@ export async function POST(request: Request) {
             body.quantity === undefined ||
             body.quantity === "" ||
             !Number.isFinite(quantity) ||
-            quantity <= 0
+            quantity <= 0 ||
+            quantity > 999999999.999
         ) {
             return NextResponse.json(
                 { message: "Takaran harus lebih dari 0" },
