@@ -4,8 +4,9 @@ import { getSession, deleteSession } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 
 export async function GET() {
+  await connection();
+
   try {
-    await connection();
     const session = await getSession();
 
     if (!session) {
