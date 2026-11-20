@@ -225,7 +225,7 @@ export default async function ManajerPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[440px] text-left text-sm">
-                    <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                       <tr>
                         <th className="px-5 py-3 sm:px-6">Pesanan</th>
                         <th className="px-5 py-3">Waktu</th>
@@ -235,10 +235,10 @@ export default async function ManajerPage() {
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {pesananTerbaru.map((pesanan) => (
-                        <tr key={pesanan.id.toString()}>
+                        <tr key={pesanan.id.toString()} className="transition-colors hover:bg-slate-50/80">
                           <td className="whitespace-nowrap px-5 py-4 sm:px-6">
-                            <span className="block font-semibold text-slate-700">
-                              #{pesanan.id.toString()}
+                            <span className="block font-semibold text-slate-800">
+                              CS-{pesanan.id.toString().padStart(6, "0")}
                             </span>
                             <span className="mt-0.5 block text-xs text-slate-400">
                               Meja {pesanan.tableNumber}
@@ -247,7 +247,7 @@ export default async function ManajerPage() {
                           <td className="whitespace-nowrap px-5 py-4 text-slate-500">
                             {formatWaktu.format(pesanan.createdAt)}
                           </td>
-                          <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-700">
+                          <td className="whitespace-nowrap px-5 py-4 font-semibold text-slate-800">
                             {rupiah(Number(pesanan.total))}
                           </td>
                           <td className="px-5 py-4 sm:px-6">
