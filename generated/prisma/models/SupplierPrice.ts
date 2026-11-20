@@ -42,6 +42,7 @@ export type SupplierPriceMinAggregateOutputType = {
   id: bigint | null
   ingredientId: bigint | null
   pricePerUnit: runtime.Decimal | null
+  supplierUpdatedAt: Date | null
   fetchedAt: Date | null
 }
 
@@ -49,6 +50,7 @@ export type SupplierPriceMaxAggregateOutputType = {
   id: bigint | null
   ingredientId: bigint | null
   pricePerUnit: runtime.Decimal | null
+  supplierUpdatedAt: Date | null
   fetchedAt: Date | null
 }
 
@@ -56,6 +58,7 @@ export type SupplierPriceCountAggregateOutputType = {
   id: number
   ingredientId: number
   pricePerUnit: number
+  supplierUpdatedAt: number
   fetchedAt: number
   _all: number
 }
@@ -77,6 +80,7 @@ export type SupplierPriceMinAggregateInputType = {
   id?: true
   ingredientId?: true
   pricePerUnit?: true
+  supplierUpdatedAt?: true
   fetchedAt?: true
 }
 
@@ -84,6 +88,7 @@ export type SupplierPriceMaxAggregateInputType = {
   id?: true
   ingredientId?: true
   pricePerUnit?: true
+  supplierUpdatedAt?: true
   fetchedAt?: true
 }
 
@@ -91,6 +96,7 @@ export type SupplierPriceCountAggregateInputType = {
   id?: true
   ingredientId?: true
   pricePerUnit?: true
+  supplierUpdatedAt?: true
   fetchedAt?: true
   _all?: true
 }
@@ -185,6 +191,7 @@ export type SupplierPriceGroupByOutputType = {
   id: bigint
   ingredientId: bigint
   pricePerUnit: runtime.Decimal
+  supplierUpdatedAt: Date | null
   fetchedAt: Date
   _count: SupplierPriceCountAggregateOutputType | null
   _avg: SupplierPriceAvgAggregateOutputType | null
@@ -215,6 +222,7 @@ export type SupplierPriceWhereInput = {
   id?: Prisma.BigIntFilter<"SupplierPrice"> | bigint | number
   ingredientId?: Prisma.BigIntFilter<"SupplierPrice"> | bigint | number
   pricePerUnit?: Prisma.DecimalFilter<"SupplierPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.DateTimeNullableFilter<"SupplierPrice"> | Date | string | null
   fetchedAt?: Prisma.DateTimeFilter<"SupplierPrice"> | Date | string
   ingredient?: Prisma.XOR<Prisma.IngredientScalarRelationFilter, Prisma.IngredientWhereInput>
 }
@@ -223,6 +231,7 @@ export type SupplierPriceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
   pricePerUnit?: Prisma.SortOrder
+  supplierUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   fetchedAt?: Prisma.SortOrder
   ingredient?: Prisma.IngredientOrderByWithRelationInput
 }
@@ -234,6 +243,7 @@ export type SupplierPriceWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SupplierPriceWhereInput | Prisma.SupplierPriceWhereInput[]
   ingredientId?: Prisma.BigIntFilter<"SupplierPrice"> | bigint | number
   pricePerUnit?: Prisma.DecimalFilter<"SupplierPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.DateTimeNullableFilter<"SupplierPrice"> | Date | string | null
   fetchedAt?: Prisma.DateTimeFilter<"SupplierPrice"> | Date | string
   ingredient?: Prisma.XOR<Prisma.IngredientScalarRelationFilter, Prisma.IngredientWhereInput>
 }, "id">
@@ -242,6 +252,7 @@ export type SupplierPriceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
   pricePerUnit?: Prisma.SortOrder
+  supplierUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   fetchedAt?: Prisma.SortOrder
   _count?: Prisma.SupplierPriceCountOrderByAggregateInput
   _avg?: Prisma.SupplierPriceAvgOrderByAggregateInput
@@ -257,12 +268,14 @@ export type SupplierPriceScalarWhereWithAggregatesInput = {
   id?: Prisma.BigIntWithAggregatesFilter<"SupplierPrice"> | bigint | number
   ingredientId?: Prisma.BigIntWithAggregatesFilter<"SupplierPrice"> | bigint | number
   pricePerUnit?: Prisma.DecimalWithAggregatesFilter<"SupplierPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SupplierPrice"> | Date | string | null
   fetchedAt?: Prisma.DateTimeWithAggregatesFilter<"SupplierPrice"> | Date | string
 }
 
 export type SupplierPriceCreateInput = {
   id?: bigint | number
   pricePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Date | string | null
   fetchedAt?: Date | string
   ingredient: Prisma.IngredientCreateNestedOneWithoutSupplierPricesInput
 }
@@ -271,12 +284,14 @@ export type SupplierPriceUncheckedCreateInput = {
   id?: bigint | number
   ingredientId: bigint | number
   pricePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Date | string | null
   fetchedAt?: Date | string
 }
 
 export type SupplierPriceUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ingredient?: Prisma.IngredientUpdateOneRequiredWithoutSupplierPricesNestedInput
 }
@@ -285,6 +300,7 @@ export type SupplierPriceUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ingredientId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -292,12 +308,14 @@ export type SupplierPriceCreateManyInput = {
   id?: bigint | number
   ingredientId: bigint | number
   pricePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Date | string | null
   fetchedAt?: Date | string
 }
 
 export type SupplierPriceUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -305,6 +323,7 @@ export type SupplierPriceUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ingredientId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -322,6 +341,7 @@ export type SupplierPriceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
   pricePerUnit?: Prisma.SortOrder
+  supplierUpdatedAt?: Prisma.SortOrder
   fetchedAt?: Prisma.SortOrder
 }
 
@@ -335,6 +355,7 @@ export type SupplierPriceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
   pricePerUnit?: Prisma.SortOrder
+  supplierUpdatedAt?: Prisma.SortOrder
   fetchedAt?: Prisma.SortOrder
 }
 
@@ -342,6 +363,7 @@ export type SupplierPriceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
   pricePerUnit?: Prisma.SortOrder
+  supplierUpdatedAt?: Prisma.SortOrder
   fetchedAt?: Prisma.SortOrder
 }
 
@@ -396,12 +418,14 @@ export type SupplierPriceUncheckedUpdateManyWithoutIngredientNestedInput = {
 export type SupplierPriceCreateWithoutIngredientInput = {
   id?: bigint | number
   pricePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Date | string | null
   fetchedAt?: Date | string
 }
 
 export type SupplierPriceUncheckedCreateWithoutIngredientInput = {
   id?: bigint | number
   pricePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Date | string | null
   fetchedAt?: Date | string
 }
 
@@ -438,30 +462,35 @@ export type SupplierPriceScalarWhereInput = {
   id?: Prisma.BigIntFilter<"SupplierPrice"> | bigint | number
   ingredientId?: Prisma.BigIntFilter<"SupplierPrice"> | bigint | number
   pricePerUnit?: Prisma.DecimalFilter<"SupplierPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.DateTimeNullableFilter<"SupplierPrice"> | Date | string | null
   fetchedAt?: Prisma.DateTimeFilter<"SupplierPrice"> | Date | string
 }
 
 export type SupplierPriceCreateManyIngredientInput = {
   id?: bigint | number
   pricePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Date | string | null
   fetchedAt?: Date | string
 }
 
 export type SupplierPriceUpdateWithoutIngredientInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SupplierPriceUncheckedUpdateWithoutIngredientInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SupplierPriceUncheckedUpdateManyWithoutIngredientInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   pricePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  supplierUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -471,6 +500,7 @@ export type SupplierPriceSelect<ExtArgs extends runtime.Types.Extensions.Interna
   id?: boolean
   ingredientId?: boolean
   pricePerUnit?: boolean
+  supplierUpdatedAt?: boolean
   fetchedAt?: boolean
   ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supplierPrice"]>
@@ -481,10 +511,11 @@ export type SupplierPriceSelectScalar = {
   id?: boolean
   ingredientId?: boolean
   pricePerUnit?: boolean
+  supplierUpdatedAt?: boolean
   fetchedAt?: boolean
 }
 
-export type SupplierPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ingredientId" | "pricePerUnit" | "fetchedAt", ExtArgs["result"]["supplierPrice"]>
+export type SupplierPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ingredientId" | "pricePerUnit" | "supplierUpdatedAt" | "fetchedAt", ExtArgs["result"]["supplierPrice"]>
 export type SupplierPriceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
 }
@@ -498,6 +529,7 @@ export type $SupplierPricePayload<ExtArgs extends runtime.Types.Extensions.Inter
     id: bigint
     ingredientId: bigint
     pricePerUnit: runtime.Decimal
+    supplierUpdatedAt: Date | null
     fetchedAt: Date
   }, ExtArgs["result"]["supplierPrice"]>
   composites: {}
@@ -872,6 +904,7 @@ export interface SupplierPriceFieldRefs {
   readonly id: Prisma.FieldRef<"SupplierPrice", 'BigInt'>
   readonly ingredientId: Prisma.FieldRef<"SupplierPrice", 'BigInt'>
   readonly pricePerUnit: Prisma.FieldRef<"SupplierPrice", 'Decimal'>
+  readonly supplierUpdatedAt: Prisma.FieldRef<"SupplierPrice", 'DateTime'>
   readonly fetchedAt: Prisma.FieldRef<"SupplierPrice", 'DateTime'>
 }
     

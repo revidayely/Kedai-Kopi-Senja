@@ -11,7 +11,8 @@
 
 export const UserRole = {
   manager: 'manager',
-  cashier: 'cashier'
+  cashier: 'cashier',
+  customer: 'customer'
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]

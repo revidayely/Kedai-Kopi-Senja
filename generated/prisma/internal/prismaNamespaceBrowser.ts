@@ -81,6 +81,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  username: 'username',
   phone: 'phone',
   passwordHash: 'passwordHash',
   role: 'role'
@@ -102,7 +103,8 @@ export const MenuScalarFieldEnum = {
   categoryId: 'categoryId',
   name: 'name',
   price: 'price',
-  isActive: 'isActive'
+  isActive: 'isActive',
+  deletedAt: 'deletedAt'
 } as const
 
 export type MenuScalarFieldEnum = (typeof MenuScalarFieldEnum)[keyof typeof MenuScalarFieldEnum]
@@ -114,6 +116,9 @@ export const OrderScalarFieldEnum = {
   tableNumber: 'tableNumber',
   status: 'status',
   paymentMethod: 'paymentMethod',
+  subtotal: 'subtotal',
+  serviceCharge: 'serviceCharge',
+  taxAmount: 'taxAmount',
   total: 'total',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -124,6 +129,7 @@ export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof Or
 
 export const IngredientScalarFieldEnum = {
   id: 'id',
+  supplierCode: 'supplierCode',
   name: 'name',
   unit: 'unit',
   stock: 'stock',
@@ -176,6 +182,7 @@ export const SupplierPriceScalarFieldEnum = {
   id: 'id',
   ingredientId: 'ingredientId',
   pricePerUnit: 'pricePerUnit',
+  supplierUpdatedAt: 'supplierUpdatedAt',
   fetchedAt: 'fetchedAt'
 } as const
 
@@ -190,8 +197,17 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const UserOrderByRelevanceFieldEnum = {
   name: 'name',
+  username: 'username',
   phone: 'phone',
   passwordHash: 'passwordHash'
 } as const
@@ -221,6 +237,7 @@ export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldE
 
 
 export const IngredientOrderByRelevanceFieldEnum = {
+  supplierCode: 'supplierCode',
   name: 'name',
   unit: 'unit'
 } as const
@@ -233,14 +250,6 @@ export const OrderItemOrderByRelevanceFieldEnum = {
 } as const
 
 export type OrderItemOrderByRelevanceFieldEnum = (typeof OrderItemOrderByRelevanceFieldEnum)[keyof typeof OrderItemOrderByRelevanceFieldEnum]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 export const StockMovementOrderByRelevanceFieldEnum = {

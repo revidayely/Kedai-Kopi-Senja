@@ -44,6 +44,7 @@ export type MenuMinAggregateOutputType = {
   name: string | null
   price: runtime.Decimal | null
   isActive: boolean | null
+  deletedAt: Date | null
 }
 
 export type MenuMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type MenuMaxAggregateOutputType = {
   name: string | null
   price: runtime.Decimal | null
   isActive: boolean | null
+  deletedAt: Date | null
 }
 
 export type MenuCountAggregateOutputType = {
@@ -60,6 +62,7 @@ export type MenuCountAggregateOutputType = {
   name: number
   price: number
   isActive: number
+  deletedAt: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type MenuMinAggregateInputType = {
   name?: true
   price?: true
   isActive?: true
+  deletedAt?: true
 }
 
 export type MenuMaxAggregateInputType = {
@@ -90,6 +94,7 @@ export type MenuMaxAggregateInputType = {
   name?: true
   price?: true
   isActive?: true
+  deletedAt?: true
 }
 
 export type MenuCountAggregateInputType = {
@@ -98,6 +103,7 @@ export type MenuCountAggregateInputType = {
   name?: true
   price?: true
   isActive?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -193,6 +199,7 @@ export type MenuGroupByOutputType = {
   name: string
   price: runtime.Decimal
   isActive: boolean
+  deletedAt: Date | null
   _count: MenuCountAggregateOutputType | null
   _avg: MenuAvgAggregateOutputType | null
   _sum: MenuSumAggregateOutputType | null
@@ -224,6 +231,7 @@ export type MenuWhereInput = {
   name?: Prisma.StringFilter<"Menu"> | string
   price?: Prisma.DecimalFilter<"Menu"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFilter<"Menu"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Menu"> | Date | string | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
   recipes?: Prisma.RecipeListRelationFilter
@@ -235,6 +243,7 @@ export type MenuOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   recipes?: Prisma.RecipeOrderByRelationAggregateInput
@@ -250,6 +259,7 @@ export type MenuWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Menu"> | string
   price?: Prisma.DecimalFilter<"Menu"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFilter<"Menu"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Menu"> | Date | string | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
   recipes?: Prisma.RecipeListRelationFilter
@@ -261,6 +271,7 @@ export type MenuOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MenuCountOrderByAggregateInput
   _avg?: Prisma.MenuAvgOrderByAggregateInput
   _max?: Prisma.MenuMaxOrderByAggregateInput
@@ -277,6 +288,7 @@ export type MenuScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Menu"> | string
   price?: Prisma.DecimalWithAggregatesFilter<"Menu"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Menu"> | boolean
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Menu"> | Date | string | null
 }
 
 export type MenuCreateInput = {
@@ -284,6 +296,7 @@ export type MenuCreateInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   category: Prisma.CategoryCreateNestedOneWithoutMenusInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMenuInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutMenuInput
@@ -295,6 +308,7 @@ export type MenuUncheckedCreateInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenuInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutMenuInput
 }
@@ -304,6 +318,7 @@ export type MenuUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutMenusNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMenuNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutMenuNestedInput
@@ -315,6 +330,7 @@ export type MenuUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMenuNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutMenuNestedInput
 }
@@ -325,6 +341,7 @@ export type MenuCreateManyInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
 }
 
 export type MenuUpdateManyMutationInput = {
@@ -332,6 +349,7 @@ export type MenuUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MenuUncheckedUpdateManyInput = {
@@ -340,6 +358,7 @@ export type MenuUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MenuListRelationFilter = {
@@ -364,6 +383,7 @@ export type MenuCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type MenuAvgOrderByAggregateInput = {
@@ -378,6 +398,7 @@ export type MenuMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type MenuMinOrderByAggregateInput = {
@@ -386,6 +407,7 @@ export type MenuMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type MenuSumOrderByAggregateInput = {
@@ -453,6 +475,10 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type MenuCreateNestedOneWithoutOrderItemsInput = {
   create?: Prisma.XOR<Prisma.MenuCreateWithoutOrderItemsInput, Prisma.MenuUncheckedCreateWithoutOrderItemsInput>
   connectOrCreate?: Prisma.MenuCreateOrConnectWithoutOrderItemsInput
@@ -486,6 +512,7 @@ export type MenuCreateWithoutCategoryInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMenuInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutMenuInput
 }
@@ -495,6 +522,7 @@ export type MenuUncheckedCreateWithoutCategoryInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenuInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutMenuInput
 }
@@ -534,6 +562,7 @@ export type MenuScalarWhereInput = {
   name?: Prisma.StringFilter<"Menu"> | string
   price?: Prisma.DecimalFilter<"Menu"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFilter<"Menu"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Menu"> | Date | string | null
 }
 
 export type MenuCreateWithoutOrderItemsInput = {
@@ -541,6 +570,7 @@ export type MenuCreateWithoutOrderItemsInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   category: Prisma.CategoryCreateNestedOneWithoutMenusInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutMenuInput
 }
@@ -551,6 +581,7 @@ export type MenuUncheckedCreateWithoutOrderItemsInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutMenuInput
 }
 
@@ -575,6 +606,7 @@ export type MenuUpdateWithoutOrderItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutMenusNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutMenuNestedInput
 }
@@ -585,6 +617,7 @@ export type MenuUncheckedUpdateWithoutOrderItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutMenuNestedInput
 }
 
@@ -593,6 +626,7 @@ export type MenuCreateWithoutRecipesInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   category: Prisma.CategoryCreateNestedOneWithoutMenusInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMenuInput
 }
@@ -603,6 +637,7 @@ export type MenuUncheckedCreateWithoutRecipesInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenuInput
 }
 
@@ -627,6 +662,7 @@ export type MenuUpdateWithoutRecipesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutMenusNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMenuNestedInput
 }
@@ -637,6 +673,7 @@ export type MenuUncheckedUpdateWithoutRecipesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMenuNestedInput
 }
 
@@ -645,6 +682,7 @@ export type MenuCreateManyCategoryInput = {
   name: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive: boolean
+  deletedAt?: Date | string | null
 }
 
 export type MenuUpdateWithoutCategoryInput = {
@@ -652,6 +690,7 @@ export type MenuUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderItems?: Prisma.OrderItemUpdateManyWithoutMenuNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutMenuNestedInput
 }
@@ -661,6 +700,7 @@ export type MenuUncheckedUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMenuNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutMenuNestedInput
 }
@@ -670,6 +710,7 @@ export type MenuUncheckedUpdateManyWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -718,6 +759,7 @@ export type MenuSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   name?: boolean
   price?: boolean
   isActive?: boolean
+  deletedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.Menu$orderItemsArgs<ExtArgs>
   recipes?: boolean | Prisma.Menu$recipesArgs<ExtArgs>
@@ -732,9 +774,10 @@ export type MenuSelectScalar = {
   name?: boolean
   price?: boolean
   isActive?: boolean
+  deletedAt?: boolean
 }
 
-export type MenuOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "name" | "price" | "isActive", ExtArgs["result"]["menu"]>
+export type MenuOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "name" | "price" | "isActive" | "deletedAt", ExtArgs["result"]["menu"]>
 export type MenuInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.Menu$orderItemsArgs<ExtArgs>
@@ -755,6 +798,7 @@ export type $MenuPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     name: string
     price: runtime.Decimal
     isActive: boolean
+    deletedAt: Date | null
   }, ExtArgs["result"]["menu"]>
   composites: {}
 }
@@ -1132,6 +1176,7 @@ export interface MenuFieldRefs {
   readonly name: Prisma.FieldRef<"Menu", 'String'>
   readonly price: Prisma.FieldRef<"Menu", 'Decimal'>
   readonly isActive: Prisma.FieldRef<"Menu", 'Boolean'>
+  readonly deletedAt: Prisma.FieldRef<"Menu", 'DateTime'>
 }
     
 

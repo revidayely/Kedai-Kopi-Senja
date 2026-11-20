@@ -42,6 +42,7 @@ export type IngredientSumAggregateOutputType = {
 
 export type IngredientMinAggregateOutputType = {
   id: bigint | null
+  supplierCode: string | null
   name: string | null
   unit: string | null
   stock: runtime.Decimal | null
@@ -51,6 +52,7 @@ export type IngredientMinAggregateOutputType = {
 
 export type IngredientMaxAggregateOutputType = {
   id: bigint | null
+  supplierCode: string | null
   name: string | null
   unit: string | null
   stock: runtime.Decimal | null
@@ -60,6 +62,7 @@ export type IngredientMaxAggregateOutputType = {
 
 export type IngredientCountAggregateOutputType = {
   id: number
+  supplierCode: number
   name: number
   unit: number
   stock: number
@@ -85,6 +88,7 @@ export type IngredientSumAggregateInputType = {
 
 export type IngredientMinAggregateInputType = {
   id?: true
+  supplierCode?: true
   name?: true
   unit?: true
   stock?: true
@@ -94,6 +98,7 @@ export type IngredientMinAggregateInputType = {
 
 export type IngredientMaxAggregateInputType = {
   id?: true
+  supplierCode?: true
   name?: true
   unit?: true
   stock?: true
@@ -103,6 +108,7 @@ export type IngredientMaxAggregateInputType = {
 
 export type IngredientCountAggregateInputType = {
   id?: true
+  supplierCode?: true
   name?: true
   unit?: true
   stock?: true
@@ -199,6 +205,7 @@ export type IngredientGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type IngredientGroupByOutputType = {
   id: bigint
+  supplierCode: string | null
   name: string
   unit: string
   stock: runtime.Decimal
@@ -231,6 +238,7 @@ export type IngredientWhereInput = {
   OR?: Prisma.IngredientWhereInput[]
   NOT?: Prisma.IngredientWhereInput | Prisma.IngredientWhereInput[]
   id?: Prisma.BigIntFilter<"Ingredient"> | bigint | number
+  supplierCode?: Prisma.StringNullableFilter<"Ingredient"> | string | null
   name?: Prisma.StringFilter<"Ingredient"> | string
   unit?: Prisma.StringFilter<"Ingredient"> | string
   stock?: Prisma.DecimalFilter<"Ingredient"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -243,6 +251,7 @@ export type IngredientWhereInput = {
 
 export type IngredientOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  supplierCode?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   stock?: Prisma.SortOrder
@@ -256,6 +265,7 @@ export type IngredientOrderByWithRelationInput = {
 
 export type IngredientWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  supplierCode?: string
   AND?: Prisma.IngredientWhereInput | Prisma.IngredientWhereInput[]
   OR?: Prisma.IngredientWhereInput[]
   NOT?: Prisma.IngredientWhereInput | Prisma.IngredientWhereInput[]
@@ -267,10 +277,11 @@ export type IngredientWhereUniqueInput = Prisma.AtLeast<{
   recipes?: Prisma.RecipeListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
   supplierPrices?: Prisma.SupplierPriceListRelationFilter
-}, "id">
+}, "id" | "supplierCode">
 
 export type IngredientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  supplierCode?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   stock?: Prisma.SortOrder
@@ -288,6 +299,7 @@ export type IngredientScalarWhereWithAggregatesInput = {
   OR?: Prisma.IngredientScalarWhereWithAggregatesInput[]
   NOT?: Prisma.IngredientScalarWhereWithAggregatesInput | Prisma.IngredientScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"Ingredient"> | bigint | number
+  supplierCode?: Prisma.StringNullableWithAggregatesFilter<"Ingredient"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Ingredient"> | string
   unit?: Prisma.StringWithAggregatesFilter<"Ingredient"> | string
   stock?: Prisma.DecimalWithAggregatesFilter<"Ingredient"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -297,6 +309,7 @@ export type IngredientScalarWhereWithAggregatesInput = {
 
 export type IngredientCreateInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -309,6 +322,7 @@ export type IngredientCreateInput = {
 
 export type IngredientUncheckedCreateInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -321,6 +335,7 @@ export type IngredientUncheckedCreateInput = {
 
 export type IngredientUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -333,6 +348,7 @@ export type IngredientUpdateInput = {
 
 export type IngredientUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -345,6 +361,7 @@ export type IngredientUncheckedUpdateInput = {
 
 export type IngredientCreateManyInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -354,6 +371,7 @@ export type IngredientCreateManyInput = {
 
 export type IngredientUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -363,6 +381,7 @@ export type IngredientUpdateManyMutationInput = {
 
 export type IngredientUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -378,6 +397,7 @@ export type IngredientOrderByRelevanceInput = {
 
 export type IngredientCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  supplierCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   stock?: Prisma.SortOrder
@@ -394,6 +414,7 @@ export type IngredientAvgOrderByAggregateInput = {
 
 export type IngredientMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  supplierCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   stock?: Prisma.SortOrder
@@ -403,6 +424,7 @@ export type IngredientMaxOrderByAggregateInput = {
 
 export type IngredientMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  supplierCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   stock?: Prisma.SortOrder
@@ -466,6 +488,7 @@ export type IngredientUpdateOneRequiredWithoutSupplierPricesNestedInput = {
 
 export type IngredientCreateWithoutRecipesInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -477,6 +500,7 @@ export type IngredientCreateWithoutRecipesInput = {
 
 export type IngredientUncheckedCreateWithoutRecipesInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -504,6 +528,7 @@ export type IngredientUpdateToOneWithWhereWithoutRecipesInput = {
 
 export type IngredientUpdateWithoutRecipesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -515,6 +540,7 @@ export type IngredientUpdateWithoutRecipesInput = {
 
 export type IngredientUncheckedUpdateWithoutRecipesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -526,6 +552,7 @@ export type IngredientUncheckedUpdateWithoutRecipesInput = {
 
 export type IngredientCreateWithoutStockMovementsInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -537,6 +564,7 @@ export type IngredientCreateWithoutStockMovementsInput = {
 
 export type IngredientUncheckedCreateWithoutStockMovementsInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -564,6 +592,7 @@ export type IngredientUpdateToOneWithWhereWithoutStockMovementsInput = {
 
 export type IngredientUpdateWithoutStockMovementsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -575,6 +604,7 @@ export type IngredientUpdateWithoutStockMovementsInput = {
 
 export type IngredientUncheckedUpdateWithoutStockMovementsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -586,6 +616,7 @@ export type IngredientUncheckedUpdateWithoutStockMovementsInput = {
 
 export type IngredientCreateWithoutSupplierPricesInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -597,6 +628,7 @@ export type IngredientCreateWithoutSupplierPricesInput = {
 
 export type IngredientUncheckedCreateWithoutSupplierPricesInput = {
   id?: bigint | number
+  supplierCode?: string | null
   name: string
   unit: string
   stock: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -624,6 +656,7 @@ export type IngredientUpdateToOneWithWhereWithoutSupplierPricesInput = {
 
 export type IngredientUpdateWithoutSupplierPricesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -635,6 +668,7 @@ export type IngredientUpdateWithoutSupplierPricesInput = {
 
 export type IngredientUncheckedUpdateWithoutSupplierPricesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  supplierCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   stock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -695,6 +729,7 @@ export type IngredientCountOutputTypeCountSupplierPricesArgs<ExtArgs extends run
 
 export type IngredientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  supplierCode?: boolean
   name?: boolean
   unit?: boolean
   stock?: boolean
@@ -710,6 +745,7 @@ export type IngredientSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type IngredientSelectScalar = {
   id?: boolean
+  supplierCode?: boolean
   name?: boolean
   unit?: boolean
   stock?: boolean
@@ -717,7 +753,7 @@ export type IngredientSelectScalar = {
   costPerUnit?: boolean
 }
 
-export type IngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "unit" | "stock" | "minimumStock" | "costPerUnit", ExtArgs["result"]["ingredient"]>
+export type IngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "supplierCode" | "name" | "unit" | "stock" | "minimumStock" | "costPerUnit", ExtArgs["result"]["ingredient"]>
 export type IngredientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipes?: boolean | Prisma.Ingredient$recipesArgs<ExtArgs>
   stockMovements?: boolean | Prisma.Ingredient$stockMovementsArgs<ExtArgs>
@@ -734,6 +770,7 @@ export type $IngredientPayload<ExtArgs extends runtime.Types.Extensions.Internal
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
+    supplierCode: string | null
     name: string
     unit: string
     stock: runtime.Decimal
@@ -1112,6 +1149,7 @@ export interface Prisma__IngredientClient<T, Null = never, ExtArgs extends runti
  */
 export interface IngredientFieldRefs {
   readonly id: Prisma.FieldRef<"Ingredient", 'BigInt'>
+  readonly supplierCode: Prisma.FieldRef<"Ingredient", 'String'>
   readonly name: Prisma.FieldRef<"Ingredient", 'String'>
   readonly unit: Prisma.FieldRef<"Ingredient", 'String'>
   readonly stock: Prisma.FieldRef<"Ingredient", 'Decimal'>
