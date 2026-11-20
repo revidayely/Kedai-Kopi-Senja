@@ -1,10 +1,14 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "../../lib/prisma";
+import { authorizeApiRequest } from "@/app/lib/authorization";
 
 // READ: mengambil semua kategori
 export async function GET() {
   try {
+    const authorization = await authorizeApiRequest(["manager"]);
+    if ("response" in authorization) return authorization.response;
+
     const categories = await prisma.category.findMany({
       orderBy: {
         id: "asc",
@@ -30,8 +34,11 @@ export async function GET() {
 // CREATE: menambahkan kategori
 export async function POST(request: Request) {
   try {
+    const authorization = await authorizeApiRequest(["manager"]);
+    if ("response" in authorization) return authorization.response;
+
     const body = await request.json();
-    const name = body.name?.trim();
+    const name = typeof body.name === "string" ? body.name.trim() : "";
 
     if (!name || typeof name !== "string") {
       return NextResponse.json(

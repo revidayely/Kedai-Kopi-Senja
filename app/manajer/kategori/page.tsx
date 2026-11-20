@@ -134,21 +134,23 @@ export default function KategoriPage() {
   }
 
   return (
-     <div className="min-h-screen md:flex bg-slate-50">
-      <Sidebar />
+     <div className="min-h-screen bg-[#f5f6fa] lg:flex">
+      <Sidebar role="manager" activePath="/manajer/kategori" />
 
-      <main className="flex-1 p-6 md:p-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-800">
-            Manajemen Kategori
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Kelola kategori menu CafeSenja.
-          </p>
-        </div>
+      <main className="min-w-0 flex-1 p-5 sm:p-8">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="mb-6">
+            <p className="text-sm font-medium text-amber-700">Manajemen / Kategori</p>
+            <h1 className="mt-2 text-2xl font-bold text-slate-900">
+              Manajemen Kategori
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Kelola kategori menu CafeSenja.
+            </p>
+          </div>
 
         {/* FORM KATEGORI */}
-        <section className="mb-6 rounded-xl border bg-white p-5">
+        <section className="mb-6 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-semibold text-slate-800">
             {editingId ? "Edit Kategori" : "Tambah Kategori"}
           </h2>
@@ -160,13 +162,13 @@ export default function KategoriPage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Masukkan nama kategori"
               maxLength={100}
-              className="flex-1 rounded-lg border px-4 py-2 outline-none focus:border-amber-500"
+              className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
             />
 
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-amber-600 px-5 py-2 font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+              className="rounded-xl bg-amber-500 px-5 py-2.5 font-medium text-white hover:bg-amber-600 disabled:opacity-50"
             >
               {saving
                 ? "Menyimpan..."
@@ -179,7 +181,7 @@ export default function KategoriPage() {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="rounded-lg border px-5 py-2"
+                className="rounded-xl border border-slate-200 px-5 py-2.5 text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -194,9 +196,10 @@ export default function KategoriPage() {
         </section>
 
         {/* TABEL KATEGORI */}
-        <section className="overflow-x-auto rounded-xl border bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-100 text-slate-600">
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="p-4">No.</th>
                 <th className="p-4">Nama Kategori</th>
@@ -204,7 +207,7 @@ export default function KategoriPage() {
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
                   <td colSpan={3} className="p-6 text-center">
@@ -222,35 +225,38 @@ export default function KategoriPage() {
                 </tr>
               ) : (
                 categories.map((category, index) => (
-                  <tr key={category.id} className="border-t">
-                    <td className="p-4">{index + 1}</td>
-                    <td className="p-4 font-medium">
+                  <tr key={category.id} className="transition-colors hover:bg-slate-50/80">
+                    <td className="px-5 py-4 text-slate-500">{index + 1}</td>
+                    <td className="px-5 py-4 font-semibold text-slate-800">
                       {category.name}
                     </td>
-                    <td className="flex gap-2 p-4">
+                    <td className="px-5 py-4">
+                      <div className="flex gap-2">
                       <button
                         onClick={() => handleEdit(category)}
-                        className="rounded-md bg-blue-100 px-3 py-1.5 text-blue-700 hover:bg-blue-200"
+                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                       >
                         Edit
                       </button>
 
                       <button
                         onClick={() => handleDelete(category.id)}
-                        className="rounded-md bg-red-100 px-3 py-1.5 text-red-700 hover:bg-red-200"
+                        className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
                       >
                         Hapus
                       </button>
+                      </div>
                     </td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
+          </div>
         </section>
+        </div>
       </main>
     </div>
   )
 
 }
-
