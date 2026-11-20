@@ -3,7 +3,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Sidebar from "../components/Sidebar";
+import OrderReceipt, { type ReceiptOrder } from "../components/OrderReceipt";
 import { rupiah } from "../lib/format";
+import { calculateOrderTotals } from "../lib/order-pricing";
 import type { CartItem } from "../types";
 
 type MenuApi = {
@@ -45,9 +47,12 @@ export default function KasirClient({ user }: KasirClientProps) {
   const [detailMenu, setDetailMenu] = useState<MenuKasir | null>(null);
   const [jumlahDetail, setJumlahDetail] = useState(1);
   const [menyimpanPesanan, setMenyimpanPesanan] = useState(false);
+  const [receiptOrder, setReceiptOrder] = useState<ReceiptOrder | null>(null);
 
-  const total = useMemo(
-    () => cart.reduce((sum, item) => sum + item.harga * item.jumlah, 0),
+  const totals = useMemo(
+    () => calculateOrderTotals(
+      cart.reduce((sum, item) => sum + item.harga * item.jumlah, 0)
+    ),
     [cart]
   );
   const kategoriMenu = useMemo(
@@ -202,6 +207,31 @@ export default function KasirClient({ user }: KasirClientProps) {
         throw new Error(data.message || "Gagal membuat pesanan");
       }
 
+      setReceiptOrder({
+        id: String(data.data.id),
+        tableNumber: String(data.data.tableNumber),
+        subtotal: Number(data.data.subtotal),
+        serviceCharge: Number(data.data.serviceCharge),
+        taxAmount: Number(data.data.taxAmount),
+        total: Number(data.data.total),
+        paymentMethod: data.data.paymentMethod,
+        status: data.data.status,
+        createdAt: data.data.createdAt,
+        cashierName: data.data.cashierName || user.name,
+        items: data.data.items.map((item: {
+          id: string;
+          menuName: string;
+          quantity: number;
+          unitPrice: number;
+          subtotal: number;
+        }) => ({
+          id: String(item.id),
+          menuName: item.menuName,
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+          subtotal: Number(item.subtotal),
+        })),
+      });
       SetCart([]);
       setPesan(`Pesanan ${data.data.id} berhasil dibuat.`);
     } catch (error) {
@@ -355,7 +385,13 @@ export default function KasirClient({ user }: KasirClientProps) {
                   >
                     <option>Meja 1</option>
                     <option>Meja 2</option>
-                    <option>Meja 3</option>
+                    <option>Meja 4</option>
+                    <option>Meja 5</option>
+                    <option>Meja 6</option>
+                    <option>Meja 7</option>
+                    <option>Meja 8</option>
+                    <option>Meja 9</option>
+                    <option>Meja 10</option>
                   </select>
                 </label>
 
@@ -423,10 +459,16 @@ export default function KasirClient({ user }: KasirClientProps) {
 
                 <div className="space-y-2 border-t border-dashed border-slate-200 pt-4">
                   <div className="flex justify-between text-sm text-slate-500">
-                    <span>Subtotal</span><span>{rupiah(total)}</span>
+                    <span>Subtotal</span><span>{rupiah(totals.subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-slate-500">
+                    <span>Service (5%)</span><span>{rupiah(totals.serviceCharge)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-slate-500">
+                    <span>Pajak (10%)</span><span>{rupiah(totals.taxAmount)}</span>
                   </div>
                   <div className="flex justify-between text-base font-bold text-slate-900">
-                    <span>Total pembayaran</span><span>{rupiah(total)}</span>
+                    <span>Total pembayaran</span><span>{rupiah(totals.total)}</span>
                   </div>
                 </div>
 
@@ -518,6 +560,13 @@ export default function KasirClient({ user }: KasirClientProps) {
             </div>
           </section>
         </div>
+      )}
+
+      {receiptOrder && (
+        <OrderReceipt
+          order={receiptOrder}
+          onClose={() => setReceiptOrder(null)}
+        />
       )}
     </div>
   );
