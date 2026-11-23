@@ -3,6 +3,69 @@ import { prisma } from "@/app/lib/prisma";
 import { authorizeApiRequest } from "@/app/lib/authorization";
 import { calculateOrderTotals } from "@/app/lib/order-pricing";
 import { aggregateIngredientRequirements } from "@/app/lib/order-stock";
+import { createOrderRequestFingerprint } from "@/app/lib/order-idempotency";
+import { hasOrderableRecipe } from "@/app/lib/menu-availability";
+import { calculateMenuPricing } from "@/app/lib/menu-pricing";
+
+type OrderResponseData = {
+  id: bigint;
+  tableNumber: string;
+  status: string;
+  paymentMethod: string;
+  subtotal: unknown;
+  serviceCharge: unknown;
+  taxAmount: unknown;
+  total: unknown;
+  createdAt: Date;
+  user: { name: string };
+  orderItems: Array<{
+    id: bigint;
+    menuId: bigint;
+    menuNameSnapshot: string;
+    quantity: number;
+    unitPriceSnapshot: unknown;
+    subtotal: unknown;
+    unitHppSnapshot: unknown;
+  }>;
+};
+
+function formatOrderResponse(order: OrderResponseData) {
+  return {
+    id: order.id.toString(),
+    tableNumber: order.tableNumber,
+    status: order.status,
+    paymentMethod: order.paymentMethod,
+    subtotal: Number(order.subtotal),
+    serviceCharge: Number(order.serviceCharge),
+    taxAmount: Number(order.taxAmount),
+    total: Number(order.total),
+    createdAt: order.createdAt.toISOString(),
+    cashierName: order.user.name,
+    items: order.orderItems.map((item) => ({
+      id: item.id.toString(),
+      menuId: item.menuId.toString(),
+      menuName: item.menuNameSnapshot,
+      quantity: item.quantity,
+      unitPrice: Number(item.unitPriceSnapshot),
+      subtotal: Number(item.subtotal),
+      unitHpp: Number(item.unitHppSnapshot),
+    })),
+  };
+}
+
+function isUniqueConstraintError(error: unknown) {
+  return typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002";
+}
+
+function idempotencyConflictResponse() {
+  return NextResponse.json(
+    { message: "Kunci permintaan sudah digunakan untuk data pesanan yang berbeda." },
+    { status: 409 }
+  );
+}
 
 class InsufficientOrderStockError extends Error {
   constructor(
@@ -74,9 +137,22 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  let idempotencyKey: string | null = null;
+  let requestFingerprint: string | null = null;
+  let cashierId: string | null = null;
+
   try {
     const authorization = await authorizeApiRequest(["cashier"]);
     if ("response" in authorization) return authorization.response;
+    cashierId = authorization.user.id;
+
+    idempotencyKey = request.headers.get("Idempotency-Key")?.trim() ?? null;
+    if (!idempotencyKey || !/^[A-Za-z0-9._:-]{1,100}$/.test(idempotencyKey)) {
+      return NextResponse.json(
+        { message: "Kunci idempotensi pesanan tidak valid." },
+        { status: 400 }
+      );
+    }
 
     const body = await request.json();
     const tableNumber = typeof body.tableNumber === "string"
@@ -116,6 +192,33 @@ export async function POST(request: Request) {
       );
     }
 
+    requestFingerprint = createOrderRequestFingerprint({
+      tableNumber,
+      paymentMethod,
+      items: normalizedItems,
+    });
+
+    const existingOrder = await prisma.order.findUnique({
+      where: { idempotencyKey },
+      include: {
+        orderItems: true,
+        user: { select: { name: true } },
+      },
+    });
+    if (existingOrder) {
+      if (
+        existingOrder.userId !== BigInt(authorization.user.id) ||
+        existingOrder.requestFingerprint !== requestFingerprint
+      ) {
+        return idempotencyConflictResponse();
+      }
+
+      return NextResponse.json({
+        message: "Pesanan ini sudah pernah berhasil dibuat.",
+        data: formatOrderResponse(existingOrder),
+      });
+    }
+
     const order = await prisma.$transaction(async (transaction) => {
       let subtotal = 0;
       const menuIds = [...new Set(normalizedItems.map((item) => item.menuId))]
@@ -150,10 +253,24 @@ export async function POST(request: Request) {
           throw new Error(`MENU_TIDAK_TERSEDIA:${item.menuId}`);
         }
 
-        const unitHpp = menu.recipes.reduce(
-          (sum, recipe) => sum + Number(recipe.quantity) * Number(recipe.ingredient.costPerUnit),
-          0
+        if (!hasOrderableRecipe(
+          menu.recipes.map((recipe) => Number(recipe.quantity))
+        )) {
+          throw new Error(`MENU_TANPA_RESEP:${item.menuId}`);
+        }
+
+        const pricing = calculateMenuPricing(
+          Number(menu.price),
+          menu.recipes.map((recipe) => ({
+            quantity: Number(recipe.quantity),
+            costPerUnit: Number(recipe.ingredient.costPerUnit),
+          }))
         );
+        if (!pricing.isValid || pricing.hpp === null) {
+          throw new Error(`MENU_TANPA_RESEP:${item.menuId}`);
+        }
+
+        const unitHpp = pricing.hpp;
         const unitPrice = Number(menu.price);
         const itemSubtotal = unitPrice * item.quantity;
 
@@ -200,33 +317,16 @@ export async function POST(request: Request) {
         }
       }
 
-      for (const item of normalizedItems) {
-        const menu = menusById.get(item.menuId);
-        if (!menu) continue;
-
-        for (const recipe of menu.recipes) {
-          const requiredStock =
-            Math.round((Number(recipe.quantity) * item.quantity + Number.EPSILON) * 1000) / 1000;
-          await transaction.stockMovement.create({
-            data: {
-              ingredientId: recipe.ingredientId,
-              userId: BigInt(authorization.user.id),
-              type: "out",
-              quantity: requiredStock,
-              note: `Pemakaian untuk pesanan menu ${menu.name}`,
-            },
-          });
-        }
-      }
-
       const totals = calculateOrderTotals(subtotal);
 
-      return transaction.order.create({
+      const createdOrder = await transaction.order.create({
         data: {
           userId: BigInt(authorization.user.id),
           tableNumber,
           status: "baru",
           paymentMethod,
+          idempotencyKey,
+          requestFingerprint,
           subtotal: totals.subtotal,
           serviceCharge: totals.serviceCharge,
           taxAmount: totals.taxAmount,
@@ -235,39 +335,65 @@ export async function POST(request: Request) {
             create: orderItems,
           },
         },
-        include: { orderItems: true },
+        include: {
+          orderItems: true,
+          user: { select: { name: true } },
+        },
       });
+
+      for (const requirement of stockRequirements) {
+        await transaction.stockMovement.create({
+          data: {
+            ingredientId: BigInt(requirement.ingredientId),
+            userId: BigInt(authorization.user.id),
+            orderId: createdOrder.id,
+            type: "out",
+            quantity: requirement.requiredQuantity,
+            note: `Pemakaian stok pesanan #${createdOrder.id.toString()}`,
+          },
+        });
+      }
+
+      return createdOrder;
     });
 
     return NextResponse.json(
       {
         message: "Pesanan berhasil dibuat",
-        data: {
-          id: order.id.toString(),
-          tableNumber: order.tableNumber,
-          status: order.status,
-          paymentMethod: order.paymentMethod,
-          subtotal: Number(order.subtotal),
-          serviceCharge: Number(order.serviceCharge),
-          taxAmount: Number(order.taxAmount),
-          total: Number(order.total),
-          createdAt: order.createdAt.toISOString(),
-          cashierName: authorization.user.name,
-          items: order.orderItems.map((item) => ({
-            id: item.id.toString(),
-            menuId: item.menuId.toString(),
-            menuName: item.menuNameSnapshot,
-            quantity: item.quantity,
-            unitPrice: Number(item.unitPriceSnapshot),
-            subtotal: Number(item.subtotal),
-            unitHpp: Number(item.unitHppSnapshot),
-          })),
-        },
+        data: formatOrderResponse(order),
       },
       { status: 201 }
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+
+    if (idempotencyKey && requestFingerprint && cashierId) {
+      const existingOrder = await prisma.order.findUnique({
+        where: { idempotencyKey },
+        include: {
+          orderItems: true,
+          user: { select: { id: true, name: true } },
+        },
+      });
+
+      if (existingOrder) {
+        if (
+          existingOrder.userId !== BigInt(cashierId) ||
+          existingOrder.requestFingerprint !== requestFingerprint
+        ) {
+          return idempotencyConflictResponse();
+        }
+
+        return NextResponse.json({
+          message: "Pesanan ini sudah pernah berhasil dibuat.",
+          data: formatOrderResponse(existingOrder),
+        });
+      }
+    }
+
+    if (isUniqueConstraintError(error)) {
+      console.error("POST ORDER UNIQUE CONSTRAINT ERROR:", error);
+    }
 
     if (error instanceof InsufficientOrderStockError) {
       return NextResponse.json(
@@ -281,6 +407,13 @@ export async function POST(request: Request) {
     if (message.startsWith("MENU_TIDAK_TERSEDIA")) {
       return NextResponse.json(
         { message: "Menu tidak tersedia atau sudah tidak aktif" },
+        { status: 409 }
+      );
+    }
+
+    if (message.startsWith("MENU_TANPA_RESEP")) {
+      return NextResponse.json(
+        { message: "Menu belum memiliki resep atau biaya bahan yang valid dan tidak dapat dipesan." },
         { status: 409 }
       );
     }

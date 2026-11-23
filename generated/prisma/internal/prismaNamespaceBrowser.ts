@@ -116,6 +116,8 @@ export const OrderScalarFieldEnum = {
   tableNumber: 'tableNumber',
   status: 'status',
   paymentMethod: 'paymentMethod',
+  idempotencyKey: 'idempotencyKey',
+  requestFingerprint: 'requestFingerprint',
   subtotal: 'subtotal',
   serviceCharge: 'serviceCharge',
   taxAmount: 'taxAmount',
@@ -230,7 +232,9 @@ export type MenuOrderByRelevanceFieldEnum = (typeof MenuOrderByRelevanceFieldEnu
 
 
 export const OrderOrderByRelevanceFieldEnum = {
-  tableNumber: 'tableNumber'
+  tableNumber: 'tableNumber',
+  idempotencyKey: 'idempotencyKey',
+  requestFingerprint: 'requestFingerprint'
 } as const
 
 export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldEnum)[keyof typeof OrderOrderByRelevanceFieldEnum]

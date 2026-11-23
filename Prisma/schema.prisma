@@ -83,11 +83,13 @@ model Menu {
 
 
 model Order {
-  id            BigInt        @id @default(autoincrement())
-  userId        BigInt        @map("user_id")
-  tableNumber   String        @map("table_number") @db.VarChar(10)
-  status        OrderStatus
-  paymentMethod PaymentMethod @map("payment_method")
+  id                 BigInt        @id @default(autoincrement())
+  userId             BigInt        @map("user_id")
+  tableNumber        String        @map("table_number") @db.VarChar(10)
+  status             OrderStatus
+  paymentMethod      PaymentMethod @map("payment_method")
+  idempotencyKey     String?       @unique @map("idempotency_key") @db.VarChar(100)
+  requestFingerprint String?       @map("request_fingerprint") @db.Char(64)
   subtotal       Decimal       @db.Decimal(14, 2)
   serviceCharge  Decimal       @map("service_charge") @db.Decimal(14, 2)
   taxAmount      Decimal       @map("tax_amount") @db.Decimal(14, 2)
@@ -118,6 +120,7 @@ model Ingredient {
   stockMovements StockMovement[]
   supplierPrices SupplierPrice[]
 
+  @@unique([name], map: "ingredients_name_key")
   @@map("ingredients")
 }
 

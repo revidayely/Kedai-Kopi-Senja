@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { authorizeApiRequest } from "@/app/lib/authorization";
 import { getAvailableMenuQuantity } from "@/app/lib/menu-availability";
+import { calculateMenuPricing } from "@/app/lib/menu-pricing";
 
 
 
@@ -52,10 +53,12 @@ export async function GET() {
             }
 
             // Manager needs ingredient cost data to review recipe cost and margin.
-            const hpp = menu.recipes.reduce(
-                (total, recipe) =>
-                    total + Number(recipe.quantity) * Number(recipe.ingredient.costPerUnit),
-                0
+            const pricing = calculateMenuPricing(
+                Number(menu.price),
+                menu.recipes.map((recipe) => ({
+                    quantity: Number(recipe.quantity),
+                    costPerUnit: Number(recipe.ingredient.costPerUnit),
+                }))
             );
 
             return {
@@ -89,8 +92,10 @@ export async function GET() {
                     },
                 })),
 
-                hpp,
-                grossProfit: Number(menu.price) - hpp,
+                hpp: pricing.hpp,
+                grossProfit: pricing.grossProfit,
+                marginPercent: pricing.marginPercent,
+                hasValidRecipe: pricing.isValid,
                 availableQuantity,
             };
         });

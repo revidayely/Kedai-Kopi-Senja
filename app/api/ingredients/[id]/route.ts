@@ -24,7 +24,6 @@ export async function PUT(
 
         const name = typeof body.name === "string" ? body.name.trim() : "";
         const unit = typeof body.unit === "string" ? body.unit.trim() : "";
-        const stock = Number(body.stock);
         const minimumStock = Number(body.minimumStock);
         const costPerUnit = Number(body.costPerUnit);
 
@@ -45,8 +44,6 @@ export async function PUT(
         if (
             body.minimumStock === undefined ||
             body.minimumStock === "" ||
-            body.stock === undefined ||
-            body.stock === "" ||
             body.costPerUnit === undefined ||
             body.costPerUnit === ""
         ) {
@@ -57,9 +54,6 @@ export async function PUT(
         }
 
         if (
-            !Number.isFinite(stock) ||
-            stock < 0 ||
-            stock > 999999999.999 ||
             !Number.isFinite(minimumStock) ||
             minimumStock < 0 ||
             minimumStock > 999999999.999 ||
@@ -103,26 +97,9 @@ export async function PUT(
             );
         }
 
-        const ingredient = await prisma.$transaction(async (transaction) => {
-            const updated = await transaction.ingredient.update({
-                where: { id: BigInt(id) },
-                data: { name, unit, stock, minimumStock, costPerUnit },
-            });
-
-            const difference = stock - Number(existing.stock);
-            if (difference !== 0) {
-                await transaction.stockMovement.create({
-                    data: {
-                        ingredientId: existing.id,
-                        userId: BigInt(authorization.user.id),
-                        type: "adjust",
-                        quantity: Math.abs(difference),
-                        note: "Penyesuaian stok bahan baku",
-                    },
-                });
-            }
-
-            return updated;
+        const ingredient = await prisma.ingredient.update({
+            where: { id: BigInt(id) },
+            data: { name, unit, minimumStock, costPerUnit },
         });
 
         return NextResponse.json({
@@ -138,6 +115,18 @@ export async function PUT(
         });
 
     } catch (error) {
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === "P2002"
+        ) {
+            return NextResponse.json(
+                { message: "Nama bahan baku sudah digunakan" },
+                { status: 409 }
+            );
+        }
+
         console.error("PUT INGREDIENT ERROR:", error);
 
         return NextResponse.json(

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/app/lib/prisma";
+import { calculateProfitMetrics } from "@/app/lib/menu-pricing";
 
 const JAKARTA_OFFSET = "+07:00";
 
@@ -128,14 +129,13 @@ export async function getSalesReport(range: SalesDateRange) {
     .map((item) => {
       const revenue = Math.round((item.revenue + Number.EPSILON) * 100) / 100;
       const hpp = Math.round((item.hpp + Number.EPSILON) * 100) / 100;
-      const grossProfit = Math.round((revenue - hpp + Number.EPSILON) * 100) / 100;
+      const metrics = calculateProfitMetrics(revenue, hpp);
 
       return {
         ...item,
         revenue,
         hpp,
-        grossProfit,
-        marginPercent: revenue > 0 ? Math.round((grossProfit / revenue) * 10000) / 100 : 0,
+        ...metrics,
       };
     })
     .sort((left, right) => right.revenue - left.revenue);

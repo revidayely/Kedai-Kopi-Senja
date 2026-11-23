@@ -50,6 +50,8 @@ export type OrderMinAggregateOutputType = {
   tableNumber: string | null
   status: $Enums.OrderStatus | null
   paymentMethod: $Enums.PaymentMethod | null
+  idempotencyKey: string | null
+  requestFingerprint: string | null
   subtotal: runtime.Decimal | null
   serviceCharge: runtime.Decimal | null
   taxAmount: runtime.Decimal | null
@@ -64,6 +66,8 @@ export type OrderMaxAggregateOutputType = {
   tableNumber: string | null
   status: $Enums.OrderStatus | null
   paymentMethod: $Enums.PaymentMethod | null
+  idempotencyKey: string | null
+  requestFingerprint: string | null
   subtotal: runtime.Decimal | null
   serviceCharge: runtime.Decimal | null
   taxAmount: runtime.Decimal | null
@@ -78,6 +82,8 @@ export type OrderCountAggregateOutputType = {
   tableNumber: number
   status: number
   paymentMethod: number
+  idempotencyKey: number
+  requestFingerprint: number
   subtotal: number
   serviceCharge: number
   taxAmount: number
@@ -112,6 +118,8 @@ export type OrderMinAggregateInputType = {
   tableNumber?: true
   status?: true
   paymentMethod?: true
+  idempotencyKey?: true
+  requestFingerprint?: true
   subtotal?: true
   serviceCharge?: true
   taxAmount?: true
@@ -126,6 +134,8 @@ export type OrderMaxAggregateInputType = {
   tableNumber?: true
   status?: true
   paymentMethod?: true
+  idempotencyKey?: true
+  requestFingerprint?: true
   subtotal?: true
   serviceCharge?: true
   taxAmount?: true
@@ -140,6 +150,8 @@ export type OrderCountAggregateInputType = {
   tableNumber?: true
   status?: true
   paymentMethod?: true
+  idempotencyKey?: true
+  requestFingerprint?: true
   subtotal?: true
   serviceCharge?: true
   taxAmount?: true
@@ -241,6 +253,8 @@ export type OrderGroupByOutputType = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey: string | null
+  requestFingerprint: string | null
   subtotal: runtime.Decimal
   serviceCharge: runtime.Decimal
   taxAmount: runtime.Decimal
@@ -278,6 +292,8 @@ export type OrderWhereInput = {
   tableNumber?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.StringNullableFilter<"Order"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Order"> | string | null
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -295,6 +311,8 @@ export type OrderOrderByWithRelationInput = {
   tableNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -309,6 +327,7 @@ export type OrderOrderByWithRelationInput = {
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  idempotencyKey?: string
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
@@ -316,6 +335,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   tableNumber?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
+  requestFingerprint?: Prisma.StringNullableFilter<"Order"> | string | null
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -325,7 +345,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
-}, "id">
+}, "id" | "idempotencyKey">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -333,6 +353,8 @@ export type OrderOrderByWithAggregationInput = {
   tableNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -355,6 +377,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   tableNumber?: Prisma.StringWithAggregatesFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Order"> | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  requestFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   subtotal?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -368,6 +392,8 @@ export type OrderCreateInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -385,6 +411,8 @@ export type OrderUncheckedCreateInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -400,6 +428,8 @@ export type OrderUpdateInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -417,6 +447,8 @@ export type OrderUncheckedUpdateInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -433,6 +465,8 @@ export type OrderCreateManyInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -446,6 +480,8 @@ export type OrderUpdateManyMutationInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -460,6 +496,8 @@ export type OrderUncheckedUpdateManyInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -490,6 +528,8 @@ export type OrderCountOrderByAggregateInput = {
   tableNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -513,6 +553,8 @@ export type OrderMaxOrderByAggregateInput = {
   tableNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -527,6 +569,8 @@ export type OrderMinOrderByAggregateInput = {
   tableNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  requestFingerprint?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -643,6 +687,8 @@ export type OrderCreateWithoutUserInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -658,6 +704,8 @@ export type OrderUncheckedCreateWithoutUserInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -703,6 +751,8 @@ export type OrderScalarWhereInput = {
   tableNumber?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.StringNullableFilter<"Order"> | string | null
+  requestFingerprint?: Prisma.StringNullableFilter<"Order"> | string | null
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -716,6 +766,8 @@ export type OrderCreateWithoutOrderItemsInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -732,6 +784,8 @@ export type OrderUncheckedCreateWithoutOrderItemsInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -762,6 +816,8 @@ export type OrderUpdateWithoutOrderItemsInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -778,6 +834,8 @@ export type OrderUncheckedUpdateWithoutOrderItemsInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -792,6 +850,8 @@ export type OrderCreateWithoutStockMovementsInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -808,6 +868,8 @@ export type OrderUncheckedCreateWithoutStockMovementsInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -838,6 +900,8 @@ export type OrderUpdateWithoutStockMovementsInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -854,6 +918,8 @@ export type OrderUncheckedUpdateWithoutStockMovementsInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -868,6 +934,8 @@ export type OrderCreateManyUserInput = {
   tableNumber: string
   status: $Enums.OrderStatus
   paymentMethod: $Enums.PaymentMethod
+  idempotencyKey?: string | null
+  requestFingerprint?: string | null
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -881,6 +949,8 @@ export type OrderUpdateWithoutUserInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -896,6 +966,8 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -911,6 +983,8 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   tableNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   serviceCharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -965,6 +1039,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   tableNumber?: boolean
   status?: boolean
   paymentMethod?: boolean
+  idempotencyKey?: boolean
+  requestFingerprint?: boolean
   subtotal?: boolean
   serviceCharge?: boolean
   taxAmount?: boolean
@@ -985,6 +1061,8 @@ export type OrderSelectScalar = {
   tableNumber?: boolean
   status?: boolean
   paymentMethod?: boolean
+  idempotencyKey?: boolean
+  requestFingerprint?: boolean
   subtotal?: boolean
   serviceCharge?: boolean
   taxAmount?: boolean
@@ -993,7 +1071,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tableNumber" | "status" | "paymentMethod" | "subtotal" | "serviceCharge" | "taxAmount" | "total" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tableNumber" | "status" | "paymentMethod" | "idempotencyKey" | "requestFingerprint" | "subtotal" | "serviceCharge" | "taxAmount" | "total" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
@@ -1014,6 +1092,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     tableNumber: string
     status: $Enums.OrderStatus
     paymentMethod: $Enums.PaymentMethod
+    idempotencyKey: string | null
+    requestFingerprint: string | null
     subtotal: runtime.Decimal
     serviceCharge: runtime.Decimal
     taxAmount: runtime.Decimal
@@ -1397,6 +1477,8 @@ export interface OrderFieldRefs {
   readonly tableNumber: Prisma.FieldRef<"Order", 'String'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
   readonly paymentMethod: Prisma.FieldRef<"Order", 'PaymentMethod'>
+  readonly idempotencyKey: Prisma.FieldRef<"Order", 'String'>
+  readonly requestFingerprint: Prisma.FieldRef<"Order", 'String'>
   readonly subtotal: Prisma.FieldRef<"Order", 'Decimal'>
   readonly serviceCharge: Prisma.FieldRef<"Order", 'Decimal'>
   readonly taxAmount: Prisma.FieldRef<"Order", 'Decimal'>

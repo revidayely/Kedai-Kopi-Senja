@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { authorizeApiRequest } from "@/app/lib/authorization";
 
+function isUniqueConstraintError(error: unknown) {
+    return typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2002";
+}
+
 
 export async function GET() {
     try {
@@ -142,6 +149,13 @@ export async function POST(request: Request) {
             { status: 201}
         );
     } catch (error) {
+        if (isUniqueConstraintError(error)) {
+            return NextResponse.json(
+                { message: "Nama bahan baku sudah digunakan" },
+                { status: 409 }
+            );
+        }
+
         console.error("POST INGREDIENTS ERROR : ", error);
 
         return NextResponse.json(

@@ -1,11 +1,12 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import OrderReceipt, { type ReceiptOrder } from "../components/OrderReceipt";
 import { rupiah } from "../lib/format";
 import { calculateOrderTotals } from "../lib/order-pricing";
+import { getMenuAvailabilityStatus } from "../lib/menu-availability";
 import type { CartItem } from "../types";
 
 type MenuApi = {
@@ -36,6 +37,7 @@ type KasirClientProps = {
 };
 
 export default function KasirClient({ user }: KasirClientProps) {
+  const idempotencyAttempt = useRef<{ fingerprint: string; key: string } | null>(null);
   const [menu, setMenu] = useState<MenuKasir[]>([]);
   const [loadingMenu, setLoadingMenu] = useState(true);
   const [cart, SetCart] = useState<CartItem[]>([]);
@@ -189,17 +191,29 @@ export default function KasirClient({ user }: KasirClientProps) {
 
     try {
       setMenyimpanPesanan(true);
+      const orderRequest = {
+        tableNumber: meja.replace("Meja ", ""),
+        paymentMethod: metode === "QRIS" ? "qris" : "cash",
+        items: cart.map((item) => ({
+          menuId: item.menuId,
+          quantity: item.jumlah,
+        })),
+      };
+      const fingerprint = JSON.stringify(orderRequest);
+      if (idempotencyAttempt.current?.fingerprint !== fingerprint) {
+        idempotencyAttempt.current = {
+          fingerprint,
+          key: crypto.randomUUID(),
+        };
+      }
+
       const response = await fetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tableNumber: meja.replace("Meja ", ""),
-          paymentMethod: metode === "QRIS" ? "qris" : "cash",
-          items: cart.map((item) => ({
-            menuId: item.menuId,
-            quantity: item.jumlah,
-          })),
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyAttempt.current.key,
+        },
+        body: JSON.stringify(orderRequest),
       });
       const data = await response.json();
 
@@ -233,6 +247,7 @@ export default function KasirClient({ user }: KasirClientProps) {
         })),
       });
       SetCart([]);
+      idempotencyAttempt.current = null;
       setPesan(`Pesanan ${data.data.id} berhasil dibuat.`);
     } catch (error) {
       setPesan(error instanceof Error ? error.message : "Gagal membuat pesanan");
@@ -316,6 +331,7 @@ export default function KasirClient({ user }: KasirClientProps) {
                 <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                   {menuDitampilkan.map((item) => {
                     const jumlahDipesan = cart.find((cartItem) => cartItem.menuId === item.id)?.jumlah ?? 0;
+                    const statusMenu = getMenuAvailabilityStatus(item.aktif, item.stokPorsi);
 
                     return (
                       <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
@@ -340,7 +356,7 @@ export default function KasirClient({ user }: KasirClientProps) {
                             <div>
                               <p className="font-bold text-slate-900">{rupiah(item.harga)}</p>
                               <p className={`mt-1 text-xs ${item.stokPorsi > 0 ? "text-slate-400" : "font-medium text-rose-600"}`}>
-                                {item.stokPorsi > 0 ? `Tersedia ${item.stokPorsi} porsi` : "Tidak tersedia"}
+                                {item.stokPorsi > 0 ? `Tersedia ${item.stokPorsi} porsi` : statusMenu}
                               </p>
                             </div>
                             <button

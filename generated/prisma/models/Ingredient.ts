@@ -266,10 +266,10 @@ export type IngredientOrderByWithRelationInput = {
 export type IngredientWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
   supplierCode?: string
+  name?: string
   AND?: Prisma.IngredientWhereInput | Prisma.IngredientWhereInput[]
   OR?: Prisma.IngredientWhereInput[]
   NOT?: Prisma.IngredientWhereInput | Prisma.IngredientWhereInput[]
-  name?: Prisma.StringFilter<"Ingredient"> | string
   unit?: Prisma.StringFilter<"Ingredient"> | string
   stock?: Prisma.DecimalFilter<"Ingredient"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   minimumStock?: Prisma.DecimalFilter<"Ingredient"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -277,7 +277,7 @@ export type IngredientWhereUniqueInput = Prisma.AtLeast<{
   recipes?: Prisma.RecipeListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
   supplierPrices?: Prisma.SupplierPriceListRelationFilter
-}, "id" | "supplierCode">
+}, "id" | "supplierCode" | "name">
 
 export type IngredientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

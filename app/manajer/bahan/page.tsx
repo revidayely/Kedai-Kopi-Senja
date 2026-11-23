@@ -81,6 +81,11 @@ export default function BahanPage() {
 
     const [editingId, setEditingId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [stockInIngredient, setStockInIngredient] = useState<Ingredient | null>(null);
+    const [stockInQuantity, setStockInQuantity] = useState("");
+    const [stockInNote, setStockInNote] = useState("");
+    const [stockInError, setStockInError] = useState("");
+    const [stockInSaving, setStockInSaving] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [syncMessage, setSyncMessage] = useState("");
@@ -238,7 +243,7 @@ export default function BahanPage() {
             const body = {
                 name,
                 unit,
-                stock: Number(stock),
+                ...(!editingId ? { stock: Number(stock) } : {}),
                 minimumStock: Number(minimumStock),
                 costPerUnit: Number(costPerUnit),
             };
@@ -290,6 +295,58 @@ if (!response.ok) {
             );
         } finally {
             setLoading(false);
+        }
+    }
+
+    async function handleStockInSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        if (!stockInIngredient) return;
+
+        setStockInSaving(true);
+        setStockInError("");
+        setMessage("");
+        setError("");
+
+        try {
+            const response = await fetch(`/api/ingredients/${stockInIngredient.id}/stock`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    quantity: Number(stockInQuantity),
+                    note: stockInNote,
+                }),
+            });
+            const responseText = await response.text();
+            let data: unknown;
+
+            try {
+                data = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                throw new Error("Respons server bukan JSON yang valid");
+            }
+
+            if (!response.ok) {
+                const errorMessage = isRecord(data) && typeof data.message === "string"
+                    ? data.message
+                    : "Gagal mencatat stok masuk";
+                throw new Error(errorMessage);
+            }
+
+            const refreshed = await fetchIngredients();
+            setMessage(
+                refreshed
+                    ? `Stok masuk ${stockInIngredient.name} berhasil dicatat.`
+                    : `Stok masuk ${stockInIngredient.name} berhasil dicatat, tetapi daftar bahan gagal dimuat ulang.`
+            );
+            setStockInIngredient(null);
+            setStockInQuantity("");
+            setStockInNote("");
+        } catch (stockError) {
+            setStockInError(
+                stockError instanceof Error ? stockError.message : "Gagal mencatat stok masuk"
+            );
+        } finally {
+            setStockInSaving(false);
         }
     }
 
@@ -391,13 +448,14 @@ if (!response.ok) {
                                         value={stock}
                                         onChange={(e) => setStock(e.target.value)}
                                         placeholder="Contoh: 5000"
-                                        required
+                                        required={!editingId}
+                                        disabled={Boolean(editingId)}
                                         className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-orange-500"
                                     />
 
                                     {editingId && (
                                         <p className="mt-1 text-xs text-gray-500">
-                                            Ubah jumlah stok bahan baku saat ini.
+                                            Gunakan tombol Stok Masuk pada tabel agar penambahan stok tercatat sebagai transaksi.
                                         </p>
                                     )}
                                 </div>
@@ -621,12 +679,27 @@ if (!response.ok) {
                                                     </td>
 
                                                     <td className="px-5 py-4">
-                                                        <button
-                                                            onClick={() => handleEdit(ingredient)}
-                                                            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                                                        >
-                                                            Edit
-                                                        </button>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setStockInIngredient(ingredient);
+                                                                    setStockInQuantity("");
+                                                                    setStockInNote("");
+                                                                    setStockInError("");
+                                                                }}
+                                                                className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                                                            >
+                                                                Stok Masuk
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleEdit(ingredient)}
+                                                                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                                            >
+                                                                Edit
+                                                            </button>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );
@@ -638,6 +711,76 @@ if (!response.ok) {
                     </section>
                 </div>
             </main>
+
+            {stockInIngredient && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+                    <section
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="stock-in-title"
+                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+                    >
+                        <h2 id="stock-in-title" className="text-lg font-bold text-slate-900">
+                            Catat Stok Masuk
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-500">
+                            {stockInIngredient.name} · Stok saat ini {stockInIngredient.stock} {stockInIngredient.unit}
+                        </p>
+
+                        <form onSubmit={handleStockInSubmit} className="mt-5 space-y-4">
+                            <label className="block text-sm font-medium text-slate-700">
+                                Jumlah masuk ({stockInIngredient.unit})
+                                <input
+                                    type="number"
+                                    min="0.001"
+                                    max="999999999.999"
+                                    step="0.001"
+                                    required
+                                    autoFocus
+                                    value={stockInQuantity}
+                                    onChange={(event) => setStockInQuantity(event.target.value)}
+                                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5"
+                                />
+                            </label>
+                            <label className="block text-sm font-medium text-slate-700">
+                                Keterangan (opsional)
+                                <input
+                                    type="text"
+                                    maxLength={255}
+                                    value={stockInNote}
+                                    onChange={(event) => setStockInNote(event.target.value)}
+                                    placeholder="Contoh: Pembelian dari supplier"
+                                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5"
+                                />
+                            </label>
+
+                            {stockInError && (
+                                <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                                    {stockInError}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    disabled={stockInSaving}
+                                    onClick={() => setStockInIngredient(null)}
+                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-50"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={stockInSaving}
+                                    className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                                >
+                                    {stockInSaving ? "Menyimpan..." : "Simpan Stok Masuk"}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            )}
         </div>
     );
 }

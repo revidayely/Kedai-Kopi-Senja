@@ -16,8 +16,10 @@ type Menu = {
     price: number | string;
     isActive: boolean;
     availableQuantity: number;
-    hpp: number;
-    grossProfit: number;
+    hpp: number | null;
+    grossProfit: number | null;
+    marginPercent: number | null;
+    hasValidRecipe: boolean;
 };
 
 export default function MenuPage() {
@@ -308,7 +310,7 @@ export default function MenuPage() {
             <p className="mt-1 text-sm text-slate-500">{menus.length} menu terdaftar</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
+            <table className="w-full min-w-[1020px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="whitespace-nowrap px-5 py-3">No.</th>
@@ -317,6 +319,7 @@ export default function MenuPage() {
                   <th className="whitespace-nowrap px-5 py-3 text-right">Harga Jual</th>
                   <th className="whitespace-nowrap px-5 py-3 text-right">HPP</th>
                   <th className="whitespace-nowrap px-5 py-3 text-right">Laba Kotor</th>
+                  <th className="whitespace-nowrap px-5 py-3 text-right">Margin</th>
                   <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3">Aksi</th>
                 </tr>
@@ -324,13 +327,13 @@ export default function MenuPage() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="px-5 py-10 text-center text-slate-500">
+                    <td colSpan={9} className="px-5 py-10 text-center text-slate-500">
                       Memuat menu...
                     </td>
                   </tr>
                 ) : menus.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-5 py-10 text-center text-slate-500">
+                    <td colSpan={9} className="px-5 py-10 text-center text-slate-500">
                       Belum ada menu.
                     </td>
                   </tr>
@@ -356,10 +359,19 @@ export default function MenuPage() {
                           {formatRupiah(menu.price)}
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-right text-slate-700">
-                          {formatRupiah(menu.hpp)}
+                          {menu.hpp === null ? "Belum ada resep valid" : formatRupiah(menu.hpp)}
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-emerald-700">
-                          {formatRupiah(menu.grossProfit)}
+                        <td className={`whitespace-nowrap px-5 py-4 text-right font-semibold ${
+                          menu.grossProfit !== null && menu.grossProfit < 0
+                            ? "text-rose-700"
+                            : "text-emerald-700"
+                        }`}>
+                          {menu.grossProfit === null ? "—" : formatRupiah(menu.grossProfit)}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-4 text-right text-slate-700">
+                          {menu.marginPercent === null
+                            ? "—"
+                            : `${menu.marginPercent.toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`}
                         </td>
                         <td className="px-5 py-4">
                           <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle}`}>
